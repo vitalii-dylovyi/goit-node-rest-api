@@ -17,3 +17,9 @@ export const loginSchema = Joi.object({
     'any.required': 'Set password for user',
   }),
 });
+
+export const resendVerifySchema = Joi.object({
+  email: Joi.string().required().messages({
+    'any.required': 'missing required field email',
+  }),
+});

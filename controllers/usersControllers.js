@@ -23,6 +23,9 @@ export const login = async (req, res, next) => {
   if (!user) {
     return next(HttpError(401, 'Email or password is wrong'));
   }
+  if (!user.verify) {
+    return next(HttpError(401, 'Email not verified'));
+  }
   const result = await usersService.login(user, password);
   if (!result) {
     return next(HttpError(401, 'Email or password is wrong'));
