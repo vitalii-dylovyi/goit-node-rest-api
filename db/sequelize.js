@@ -4,6 +4,26 @@ const sequelize = new Sequelize(
   'postgresql://db_contacts_9pq4_user:YZzuULD0Iqk6zzOitWJKkqJrVr3wAXWX@dpg-d6henra4d50c73f9q8c0-a.frankfurt-postgres.render.com/db_contacts_9pq4?ssl=true',
 );
 
+const User = sequelize.define('user', {
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  email: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  subscription: {
+    type: DataTypes.ENUM('starter', 'pro', 'business'),
+    defaultValue: 'starter',
+  },
+  token: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+});
+
 const Contact = sequelize.define('contact', {
   name: {
     type: DataTypes.STRING,
@@ -21,7 +41,18 @@ const Contact = sequelize.define('contact', {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  ownerId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'users',
+      key: 'id',
+    },
+  },
 });
+
+User.hasMany(Contact, { foreignKey: 'ownerId' });
+Contact.belongsTo(User, { foreignKey: 'ownerId' });
 
 export async function connect() {
   try {
@@ -34,4 +65,4 @@ export async function connect() {
   }
 }
 
-export { sequelize, Contact };
+export { sequelize, Contact, User };
