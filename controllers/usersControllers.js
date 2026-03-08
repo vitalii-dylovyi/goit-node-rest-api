@@ -12,6 +12,7 @@ export const register = async (req, res, next) => {
     user: {
       email: user.email,
       subscription: user.subscription,
+      avatarURL: user.avatarURL,
     },
   });
 };
@@ -32,6 +33,7 @@ export const login = async (req, res, next) => {
     user: {
       email: loggedUser.email,
       subscription: loggedUser.subscription,
+      avatarURL: loggedUser.avatarURL,
     },
   });
 };
@@ -42,6 +44,22 @@ export const logout = async (req, res, next) => {
 };
 
 export const getCurrent = async (req, res, next) => {
-  const { email, subscription } = req.user;
-  res.status(200).json({ email, subscription });
+  const { email, subscription, avatarURL } = req.user;
+  res.status(200).json({ email, subscription, avatarURL });
+};
+
+export const updateAvatar = async (req, res, next) => {
+  if (!req.file) {
+    return next(HttpError(400, 'No file uploaded'));
+  }
+  try {
+    const avatarURL = await usersService.updateAvatar(
+      req.user,
+      req.file.path,
+      req.file.originalname
+    );
+    res.status(200).json({ avatarURL });
+  } catch (err) {
+    next(err);
+  }
 };
